@@ -1,0 +1,222 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  animation: fadeIn 0.3s var(--ease-out);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.addBtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 300;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s var(--ease-out);
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+
+.addBtn:active {
+  transform: scale(0.92);
+  background: var(--accent-hover);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  cursor: pointer;
+  transition: all 0.15s var(--ease-out);
+  position: relative;
+  animation: fadeIn 0.35s var(--ease-out) backwards;
+}
+
+.item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 84px;
+  right: 20px;
+  height: 1px;
+  background: var(--border);
+}
+
+.item:last-child::after {
+  display: none;
+}
+
+.item:active {
+  background: var(--surface);
+  transform: scale(0.985);
+}
+
+.icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-dim) 0%, rgba(139, 92, 246, 0.06) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.item:active .icon {
+  transform: scale(0.94);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+  color: var(--text);
+}
+
+.path {
+  font-size: 13px;
+  color: var(--subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.1px;
+}
+
+.badge {
+  flex-shrink: 0;
+}
+
+.activeBadge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--green-dim);
+  color: var(--green);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: 1px solid rgba(52, 211, 153, 0.15);
+}
+
+.countBadge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--surface2);
+  color: var(--subtext);
+  letter-spacing: 0.2px;
+  border: 1px solid var(--border);
+}
+
+.deleteBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.4;
+  transition: all 0.15s var(--ease-out);
+}
+
+.deleteBtn:active {
+  opacity: 1;
+  background: rgba(239, 68, 68, 0.12);
+  transform: scale(0.9);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 65%;
+  color: var(--subtext);
+  gap: 16px;
+  padding: 32px;
+  text-align: center;
+  animation: fadeIn 0.5s var(--ease-out) 0.1s backwards;
+}
+
+.emptyIcon {
+  font-size: 56px;
+  opacity: 0.2;
+  filter: grayscale(0.4);
+}
+
+.empty p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--subtext);
+  max-width: 260px;
+}
+
+.restartBtn {
+  margin: 20px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--subtext);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s var(--ease-out);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.restartBtn:active {
+  background: var(--surface2);
+  transform: scale(0.98);
+}

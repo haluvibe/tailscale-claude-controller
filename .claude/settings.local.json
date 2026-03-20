@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh repo:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebSearch",
+      "Bash(npm --version)",
+      "Bash(claude --version)",
+      "Bash(git init:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(npm cache:*)",
+      "Bash(curl:*)",
+      "Bash(lsof -ti:3000)",
+      "Bash(xargs kill:*)",
+      "Bash(AUTH_TOKEN=dev npm run dev 2>&1)",
+      "Bash(node:*)",
+      "Bash(open:*)",
+      "Bash(python3 -c \"import sys,json; print\\(json.load\\(sys.stdin\\).get\\(''''result'''',''''''''\\)\\)\")",
+      "Read(//private/tmp/**)",
+      "Bash(claude --continue -p 'what is my name? just the name' --output-format json)",
+      "Bash(claude --resume \"B6449B2D-A6A4-47CE-B3E6-8F4B57FFB29F\" --fork-session -p \"what am I again?\" --output-format stream-json)",
+      "Bash(claude --resume \"B6449B2D-A6A4-47CE-B3E6-8F4B57FFB29F\" --fork-session -p \"what am I again?\" --output-format stream-json --verbose)",
+      "Bash(node -e \":*)",
+      "Bash(npx next:*)",
+      "Bash(AUTH_TOKEN=dev npm run dev)",
+      "Bash(ngrok version:*)",
+      "Bash(/opt/homebrew/bin/ngrok version:*)",
+      "Bash(pkill -f ngrok)",
+      "Bash(claude --chrome --output-format stream-json --verbose -p 'list your tools that relate to chrome or browser')",
+      "Bash(python3 -c \"import sys,json; tools=json.loads\\(''''{''''+sys.stdin.read\\(\\)+''''}''''\\)[''''tools'''']; [print\\(t\\) for t in tools if ''''chrome'''' in t.lower\\(\\) or ''''browser'''' in t.lower\\(\\) or ''''tab'''' in t.lower\\(\\)]\")"
+    ]
+  }
+}
