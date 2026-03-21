@@ -41,6 +41,10 @@ export function useSocket() {
           cb(msg.locked ? 'locked' : msg.rateLimited ? 'rate_limited' : !!msg.ok);
           pinCallbacksRef.current.delete(msg.projectId);
         }
+      } else if (msg.type === 'npmInstallStatus') {
+        window.dispatchEvent(new CustomEvent('npmInstallStatus', {
+          detail: { status: msg.status, output: msg.output },
+        }));
       } else if (msg.type === 'terminalOutput') {
         // Dispatch custom event for TerminalView to pick up
         window.dispatchEvent(new CustomEvent('terminalOutput', {

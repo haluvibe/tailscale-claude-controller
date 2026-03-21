@@ -99,6 +99,7 @@ export default function Home() {
           onSelect={handleSelectProject}
           onAddProject={handleAddProject}
           onRemoveProject={handleRemoveProject}
+          onNpmInstall={() => send({ type: 'npmInstall' })}
           onRestartServer={() => send({ type: 'restartServer' })}
         />
       )}

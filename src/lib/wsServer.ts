@@ -1,6 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { IncomingMessage } from 'http';
 import path from 'path';
+import { spawn } from 'child_process';
 import { sessionManager } from './sessionManager';
 
 const BASE_PATH = path.dirname(process.cwd());
@@ -139,6 +140,25 @@ function handleMessage(msg: { type: string; [key: string]: unknown }, ws: WebSoc
       break;
     case 'renameSession':
       sessionManager.renameSession(msg.sessionId as string, msg.name as string);
+      break;
+    case 'npmInstall':
+      console.log('  npm install requested via WebSocket');
+      ws.send(JSON.stringify({ type: 'npmInstallStatus', status: 'running' }));
+      {
+        const child = spawn('npm', ['install'], { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'] });
+        let output = '';
+        child.stdout.on('data', (data: Buffer) => { output += data.toString(); });
+        child.stderr.on('data', (data: Buffer) => { output += data.toString(); });
+        child.on('close', (code: number | null) => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              type: 'npmInstallStatus',
+              status: code === 0 ? 'success' : 'error',
+              output: output.slice(-2000),
+            }));
+          }
+        });
+      }
       break;
     case 'restartServer':
       console.log('  Server restart requested via WebSocket');

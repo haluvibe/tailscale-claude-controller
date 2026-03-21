@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import type { ProjectData, SessionData } from '@/lib/types';
 import styles from './ProjectList.module.css';
 import packageJson from '../../package.json';
@@ -11,10 +12,23 @@ interface Props {
   onSelect: (projectId: string) => void;
   onAddProject: (name: string, path: string, pin: string) => void;
   onRemoveProject: (projectId: string) => void;
+  onNpmInstall: () => void;
   onRestartServer: () => void;
 }
 
-export function ProjectList({ projects, sessions, basePath, onSelect, onAddProject, onRemoveProject, onRestartServer }: Props) {
+export function ProjectList({ projects, sessions, basePath, onSelect, onAddProject, onRemoveProject, onNpmInstall, onRestartServer }: Props) {
+  const [npmStatus, setNpmStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
+
+  useEffect(() => {
+    const handler = (e: CustomEvent) => {
+      setNpmStatus(e.detail.status);
+      if (e.detail.status === 'success' || e.detail.status === 'error') {
+        setTimeout(() => setNpmStatus('idle'), 3000);
+      }
+    };
+    window.addEventListener('npmInstallStatus' as string, handler as EventListener);
+    return () => window.removeEventListener('npmInstallStatus' as string, handler as EventListener);
+  }, []);
   function handleAdd() {
     const name = prompt(`Folder name (will be created under ${basePath}/):`);
     if (!name) return;
@@ -79,6 +93,16 @@ export function ProjectList({ projects, sessions, basePath, onSelect, onAddProje
         )}
       </div>
 
+      <button
+        className={styles.restartBtn}
+        disabled={npmStatus === 'running'}
+        onClick={() => {
+          onNpmInstall();
+          setNpmStatus('running');
+        }}
+      >
+        {npmStatus === 'running' ? 'Installing...' : npmStatus === 'success' ? 'Installed!' : npmStatus === 'error' ? 'Install Failed' : 'npm install'}
+      </button>
       <button
         className={styles.restartBtn}
         onClick={() => {

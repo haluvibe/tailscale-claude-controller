@@ -32,4 +32,6 @@ export interface WsMessage {
   data?: string;
   cols?: number;
   rows?: number;
+  status?: string;
+  output?: string;
 }
