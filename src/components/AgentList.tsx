@@ -11,6 +11,7 @@ interface Props {
   onSelect: (id: string) => void;
   onNew: (sessionType: 'agent' | 'terminal') => void;
   onBack: () => void;
+  onRemove?: (sessionId: string) => void;
 }
 
 function statusLabel(status: string, agentBusy: boolean): string {
@@ -18,19 +19,19 @@ function statusLabel(status: string, agentBusy: boolean): string {
   return agentBusy ? 'Working' : 'Idle';
 }
 
-export function AgentList({ project, sessions, onSelect, onNew, onBack }: Props) {
+export function AgentList({ project, sessions, onSelect, onNew, onBack, onRemove }: Props) {
   const [showNewMenu, setShowNewMenu] = useState(false);
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <button className={styles.backBtn} onClick={onBack}>&larr;</button>
+        <button className={styles.backBtn} onClick={onBack} aria-label="Back to projects">&larr;</button>
         <div className={styles.headerInfo}>
           <h1>{project.name} <span style={{ fontSize: 12, fontWeight: 400, opacity: 0.5 }}>v{packageJson.version}</span></h1>
           <div className={styles.headerPath}>{project.path}</div>
         </div>
         <div style={{ position: 'relative' }}>
-          <button className={styles.newBtn} onClick={() => setShowNewMenu(!showNewMenu)}>+</button>
+          <button className={styles.newBtn} onClick={() => setShowNewMenu(!showNewMenu)} aria-label="New session">+</button>
           {showNewMenu && (
             <>
               <div className={styles.menuOverlay} onClick={() => setShowNewMenu(false)} />
@@ -79,9 +80,18 @@ export function AgentList({ project, sessions, onSelect, onNew, onBack }: Props)
                   <span className={styles.status}>{statusLabel(s.status, s.agentBusy)}</span>
                 </div>
                 <div className={styles.preview}>
-                  {s.status === 'dead' ? 'Terminal stopped' : s.agentBusy ? 'Agent is working...' : 'Waiting for input'}
+                  {s.status === 'dead' ? 'Terminal stopped' : s.agentBusy ? 'Agent is working\u2026' : 'Waiting for input'}
                 </div>
               </div>
+              {onRemove && (
+                <button
+                  className={styles.deleteBtn}
+                  onClick={(e) => { e.stopPropagation(); onRemove(s.id); }}
+                  aria-label="Delete session"
+                >
+                  &times;
+                </button>
+              )}
             </div>
           ))
         )}

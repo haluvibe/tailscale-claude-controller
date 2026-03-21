@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import type { ProjectData, SessionData } from '@/lib/types';
+import { onNpmInstallStatus } from '@/lib/useSocket';
 import styles from './ProjectList.module.css';
 import packageJson from '../../package.json';
 
@@ -20,14 +21,12 @@ export function ProjectList({ projects, sessions, basePath, onSelect, onAddProje
   const [npmStatus, setNpmStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
 
   useEffect(() => {
-    const handler = (e: CustomEvent) => {
-      setNpmStatus(e.detail.status);
-      if (e.detail.status === 'success' || e.detail.status === 'error') {
+    return onNpmInstallStatus((status) => {
+      setNpmStatus(status as 'idle' | 'running' | 'success' | 'error');
+      if (status === 'success' || status === 'error') {
         setTimeout(() => setNpmStatus('idle'), 3000);
       }
-    };
-    window.addEventListener('npmInstallStatus' as string, handler as EventListener);
-    return () => window.removeEventListener('npmInstallStatus' as string, handler as EventListener);
+    });
   }, []);
   function handleAdd() {
     const name = prompt(`Folder name (will be created under ${basePath}/):`);
@@ -42,7 +41,7 @@ export function ProjectList({ projects, sessions, basePath, onSelect, onAddProje
     <div className={styles.container}>
       <div className={styles.header}>
         <h1>Projects <span style={{ fontSize: 12, fontWeight: 400, opacity: 0.5 }}>v{packageJson.version}</span></h1>
-        <button className={styles.addBtn} onClick={handleAdd}>+</button>
+        <button className={styles.addBtn} onClick={handleAdd} aria-label="Add project">+</button>
       </div>
 
       <div className={styles.list}>
@@ -78,6 +77,7 @@ export function ProjectList({ projects, sessions, basePath, onSelect, onAddProje
                 </div>
                 <button
                   className={styles.deleteBtn}
+                  aria-label={`Delete project ${p.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (confirm(`Delete project "${p.name}" and all its files?`)) {
@@ -93,26 +93,28 @@ export function ProjectList({ projects, sessions, basePath, onSelect, onAddProje
         )}
       </div>
 
-      <button
-        className={styles.restartBtn}
-        disabled={npmStatus === 'running'}
-        onClick={() => {
-          onNpmInstall();
-          setNpmStatus('running');
-        }}
-      >
-        {npmStatus === 'running' ? 'Installing...' : npmStatus === 'success' ? 'Installed!' : npmStatus === 'error' ? 'Install Failed' : 'npm install'}
-      </button>
-      <button
-        className={styles.restartBtn}
-        onClick={() => {
-          if (confirm('Restart the server? All active sessions will be terminated.')) {
-            onRestartServer();
-          }
-        }}
-      >
-        &#x21bb; Restart Server
-      </button>
+      <div className={styles.btnGroup}>
+        <button
+          className={styles.restartBtn}
+          disabled={npmStatus === 'running'}
+          onClick={() => {
+            onNpmInstall();
+            setNpmStatus('running');
+          }}
+        >
+          {npmStatus === 'running' ? 'Installing\u2026' : npmStatus === 'success' ? 'Installed!' : npmStatus === 'error' ? 'Install Failed' : 'npm install'}
+        </button>
+        <button
+          className={styles.restartBtn}
+          onClick={() => {
+            if (confirm('Restart the server? All active sessions will be terminated.')) {
+              onRestartServer();
+            }
+          }}
+        >
+          &#x21bb; Restart Server
+        </button>
+      </div>
     </div>
   );
 }

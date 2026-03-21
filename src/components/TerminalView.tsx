@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import type { SessionData } from '@/lib/types';
+import { onTerminalOutput } from '@/lib/useSocket';
 import styles from './TerminalView.module.css';
 
 interface Props {
@@ -136,22 +137,14 @@ export function TerminalView({ session, onBack, onKill, onRemove, onRename, onRe
     };
   }, [session.id, sendWs]);
 
-  // Listen for terminal output from WebSocket
+  // Listen for terminal output from WebSocket via typed event bus
   useEffect(() => {
-    // We need to hook into the raw WebSocket to get terminal output
-    // The useSocket hook doesn't expose raw messages, so we'll use a
-    // global event approach
-    const handler = (e: CustomEvent) => {
-      if (e.detail.sessionId === session.id && termRef.current) {
+    return onTerminalOutput((sessionId, data) => {
+      if (sessionId === session.id && termRef.current) {
         const { term } = termRef.current as { term: { write: (data: string) => void } };
-        term.write(e.detail.data);
+        term.write(data);
       }
-    };
-
-    window.addEventListener('terminalOutput' as string, handler as EventListener);
-    return () => {
-      window.removeEventListener('terminalOutput' as string, handler as EventListener);
-    };
+    });
   }, [session.id]);
 
   // Voice recording
@@ -233,19 +226,33 @@ export function TerminalView({ session, onBack, onKill, onRemove, onRename, onRe
     sendWs({ type: 'terminalInput', sessionId: session.id, data: '\r' });
   }
 
+  function sendCommitPush() {
+    const cmd = 'git add -A && git commit -m "update" && git push\n';
+    sendWs({ type: 'terminalInput', sessionId: session.id, data: cmd });
+  }
+
+  // Auto-restart dead sessions when opened
+  const hasAutoRestarted = useRef(false);
+  useEffect(() => {
+    if (session.status === 'dead' && !hasAutoRestarted.current) {
+      hasAutoRestarted.current = true;
+      onRestart();
+    }
+  }, [session.status, onRestart]);
+
   const statusText = session.status === 'dead' ? 'Stopped' : session.agentBusy ? 'Working' : 'Idle';
 
   return (
     <div className={styles.container}>
       {/* Header */}
       <div className={styles.header}>
-        <button className={styles.backBtn} onClick={onBack}>&larr;</button>
+        <button className={styles.backBtn} onClick={onBack} aria-label="Back">&larr;</button>
         <div className={styles.headerInfo}>
           <div className={styles.headerName}>{session.name}</div>
           <div className={`${styles.headerStatus} ${session.status === 'dead' ? styles.dead : session.agentBusy ? styles.active : styles.idle}`}>{statusText}</div>
         </div>
-        <button className={styles.refreshBtn} onClick={() => window.location.reload()} title="Refresh">&#x21bb;</button>
-        <button className={styles.menuBtn} onClick={() => setShowMenu(true)}>&hellip;</button>
+        <button className={styles.refreshBtn} onClick={() => window.location.reload()} aria-label="Refresh">&#x21bb;</button>
+        <button className={styles.menuBtn} onClick={() => setShowMenu(true)} aria-label="Menu">&hellip;</button>
       </div>
 
       {/* Terminal */}
@@ -264,13 +271,22 @@ export function TerminalView({ session, onBack, onKill, onRemove, onRename, onRe
           <button
             className={styles.cancelFab}
             onClick={cancelRecording}
+            aria-label="Cancel recording"
           >
             &times;
           </button>
         )}
         <button
+          className={styles.commitFab}
+          onClick={sendCommitPush}
+          aria-label="Git commit and push"
+        >
+          push
+        </button>
+        <button
           className={styles.enterFab}
           onClick={sendEnter}
+          aria-label="Send enter"
         >
           &#x23CE;
         </button>
@@ -278,8 +294,9 @@ export function TerminalView({ session, onBack, onKill, onRemove, onRename, onRe
           className={`${styles.micFab} ${isRecording ? styles.recording : ''} ${isTranscribing ? styles.transcribing : ''}`}
           onClick={toggleVoice}
           disabled={isTranscribing}
+          aria-label={isTranscribing ? 'Transcribing' : isRecording ? 'Stop recording' : 'Voice input'}
         >
-          {isTranscribing ? '...' : isRecording ? '\u2713' : 'mic'}
+          {isTranscribing ? '\u2026' : isRecording ? '\u2713' : 'mic'}
         </button>
       </div>
 

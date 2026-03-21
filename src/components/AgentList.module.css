@@ -29,7 +29,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.15s var(--ease-out);
+  transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
 }
 
 .backBtn:active {
@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out);
   box-shadow: 0 2px 12px var(--accent-glow);
 }
 
@@ -98,7 +98,7 @@
   gap: 14px;
   padding: 14px 20px;
   cursor: pointer;
-  transition: all 0.15s var(--ease-out);
+  transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
   position: relative;
   animation: slideInRight 0.3s var(--ease-out) backwards;
 }
@@ -172,6 +172,30 @@
   background: var(--red);
 }
 .item[data-status="dead"] .dot { background: var(--subtext); opacity: 0.5; }
+
+.deleteBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--red-dim, rgba(248, 113, 113, 0.1));
+  color: var(--red);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out), background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  opacity: 0.6;
+}
+
+.deleteBtn:active {
+  transform: scale(0.88);
+  opacity: 1;
+  background: var(--red);
+  color: #fff;
+}
 
 .info {
   flex: 1;

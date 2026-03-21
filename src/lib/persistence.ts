@@ -17,6 +17,7 @@ interface PersistedSessionMeta {
   name: string;
   projectId: string;
   sessionType?: 'agent' | 'terminal';
+  claudeSessionId?: string;
 }
 
 function ensureDirs() {

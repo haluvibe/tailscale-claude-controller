@@ -39,7 +39,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out);
   box-shadow: 0 2px 12px var(--accent-glow);
 }
 
@@ -61,7 +61,7 @@
   gap: 14px;
   padding: 14px 20px;
   cursor: pointer;
-  transition: all 0.15s var(--ease-out);
+  transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
   position: relative;
   animation: fadeIn 0.35s var(--ease-out) backwards;
 }
@@ -166,7 +166,7 @@
   justify-content: center;
   flex-shrink: 0;
   opacity: 0.4;
-  transition: all 0.15s var(--ease-out);
+  transition: opacity 0.15s var(--ease-out), background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
 }
 
 .deleteBtn:active {
@@ -201,8 +201,16 @@
   max-width: 260px;
 }
 
+.btnGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+
 .restartBtn {
-  margin: 20px;
   padding: 12px 20px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -211,9 +219,8 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s var(--ease-out);
+  transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
   text-align: center;
-  flex-shrink: 0;
 }
 
 .restartBtn:active {

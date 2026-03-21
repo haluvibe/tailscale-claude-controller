@@ -23,10 +23,14 @@ export interface Session {
   status: 'active' | 'dead';
   agentBusy: boolean;
   busyTimer: ReturnType<typeof setTimeout> | null;
+  claudeSessionId?: string;
 }
 
 const MAX_BUFFER = 100_000; // Keep last 100KB of terminal output per session
 const BUSY_TIMEOUT = 3000; // 3s of silence = agent idle
+// MEDIUM: js-hoist-regexp — hoisted out of the per-chunk callback
+const PROMPT_RE = /[❯>]\s*$/;
+
 
 let nextSessionId = 1;
 let nextProjectId = 1;
@@ -62,6 +66,7 @@ class SessionManager extends EventEmitter {
         name: session.name,
         projectId: session.projectId,
         sessionType: session.sessionType,
+        claudeSessionId: session.claudeSessionId,
       });
     }
   }
@@ -87,6 +92,7 @@ class SessionManager extends EventEmitter {
         status: 'dead',
         agentBusy: false,
         busyTimer: null,
+        claudeSessionId: s.claudeSessionId || ((s.sessionType || 'agent') === 'agent' ? crypto.randomUUID() : undefined),
       });
       const num = parseInt(s.id);
       if (num >= nextSessionId) nextSessionId = num + 1;
@@ -209,6 +215,7 @@ class SessionManager extends EventEmitter {
       status: 'dead',
       agentBusy: false,
       busyTimer: null,
+      claudeSessionId: sessionType === 'agent' ? crypto.randomUUID() : undefined,
     };
     this.sessions.set(id, session);
 
@@ -219,18 +226,26 @@ class SessionManager extends EventEmitter {
     return session;
   }
 
-  private spawnPty(session: Session): void {
+  private spawnPty(session: Session, isRestart = false): void {
     const project = this.projects.get(session.projectId);
     if (!project) return;
 
-    if (session.pty) {
-      session.pty.kill();
-      session.pty = null;
+    let cmd: { file: string; args: string[] };
+    if (session.sessionType === 'terminal') {
+      cmd = { file: process.env.SHELL || '/bin/zsh', args: [] };
+    } else {
+      const args = ['--chrome', '--dangerously-skip-permissions'];
+      if (isRestart && session.claudeSessionId) {
+        // Resume this specific Claude Code conversation
+        args.push('--resume', session.claudeSessionId);
+        console.log(`  Resuming Claude session ${session.claudeSessionId} for agent ${session.id}`);
+      } else if (session.claudeSessionId) {
+        // First spawn with a pre-assigned session ID
+        args.push('--session-id', session.claudeSessionId);
+        console.log(`  Starting Claude session ${session.claudeSessionId} for agent ${session.id}`);
+      }
+      cmd = { file: 'claude', args };
     }
-
-    const cmd = session.sessionType === 'terminal'
-      ? { file: process.env.SHELL || '/bin/zsh', args: [] as string[] }
-      : { file: 'claude', args: ['--chrome', '--dangerously-skip-permissions'] };
 
     const term = pty.spawn(cmd.file, cmd.args, {
       name: 'xterm-256color',
@@ -240,9 +255,35 @@ class SessionManager extends EventEmitter {
       env: { ...process.env, TERM: 'xterm-256color' } as Record<string, string>,
     });
 
+    const previousPty = session.pty;
     session.pty = term;
     session.status = 'active';
     session.buffer = '';
+
+    // Kill the old pty after assigning the new one so onExit can distinguish stale exits
+    if (previousPty) {
+      previousPty.kill();
+    }
+
+    // Auto-send "what does this repo do?" for new agent sessions
+    if (!isRestart && session.sessionType === 'agent') {
+      let initBuffer = '';
+      const initCheck = (chunk: string) => {
+        initBuffer += chunk;
+        // Wait for Claude Code's initial prompt (the ❯ or > character)
+        if (PROMPT_RE.test(initBuffer.slice(-20))) {
+          term.off('data', initCheck);
+          setTimeout(() => {
+            term.write('what does this repo do?\n');
+          }, 300);
+        }
+      };
+      term.on('data', initCheck);
+      // Fallback: if we don't detect the prompt within 10s, send anyway
+      setTimeout(() => {
+        term.off('data', initCheck);
+      }, 10000);
+    }
 
     term.onData((data: string) => {
       // Append to buffer (trim if too large)
@@ -266,6 +307,8 @@ class SessionManager extends EventEmitter {
     });
 
     term.onExit(() => {
+      // Ignore exit from a stale pty (e.g. after restart spawned a new one)
+      if (session.pty !== term) return;
       session.pty = null;
       this.sessions.delete(session.id);
       deleteSessionFile(session.id);
@@ -297,7 +340,7 @@ class SessionManager extends EventEmitter {
   restartSession(sessionId: string): void {
     const session = this.sessions.get(sessionId);
     if (!session) return;
-    this.spawnPty(session);
+    this.spawnPty(session, true);
     this.emit('update');
   }
 

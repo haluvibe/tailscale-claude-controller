@@ -5,6 +5,24 @@ import type { SessionData, ProjectData, WsMessage } from './types';
 
 type PinCallback = (result: true | false | 'rate_limited' | 'locked') => void;
 
+// HIGH: client-event-listeners — typed event bus replaces global CustomEvent dispatch.
+// Components subscribe directly by session/event type instead of filtering all window events.
+type TerminalOutputHandler = (sessionId: string, data: string) => void;
+type NpmInstallHandler = (status: string, output?: string) => void;
+
+const terminalOutputListeners = new Set<TerminalOutputHandler>();
+const npmInstallListeners = new Set<NpmInstallHandler>();
+
+export function onTerminalOutput(handler: TerminalOutputHandler): () => void {
+  terminalOutputListeners.add(handler);
+  return () => { terminalOutputListeners.delete(handler); };
+}
+
+export function onNpmInstallStatus(handler: NpmInstallHandler): () => void {
+  npmInstallListeners.add(handler);
+  return () => { npmInstallListeners.delete(handler); };
+}
+
 export function useSocket() {
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [sessions, setSessions] = useState<SessionData[]>([]);
@@ -42,14 +60,13 @@ export function useSocket() {
           pinCallbacksRef.current.delete(msg.projectId);
         }
       } else if (msg.type === 'npmInstallStatus') {
-        window.dispatchEvent(new CustomEvent('npmInstallStatus', {
-          detail: { status: msg.status, output: msg.output },
-        }));
+        for (const handler of npmInstallListeners) {
+          handler(msg.status as string, msg.output as string | undefined);
+        }
       } else if (msg.type === 'terminalOutput') {
-        // Dispatch custom event for TerminalView to pick up
-        window.dispatchEvent(new CustomEvent('terminalOutput', {
-          detail: { sessionId: msg.sessionId, data: msg.data },
-        }));
+        for (const handler of terminalOutputListeners) {
+          handler(msg.sessionId as string, msg.data as string);
+        }
       }
     };
 

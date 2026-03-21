@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s var(--ease-out);
+  transition: background 0.15s var(--ease-out), transform 0.15s var(--ease-out);
   flex-shrink: 0;
 }
 
@@ -126,7 +126,7 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s var(--ease-out);
+  transition: transform 0.15s var(--ease-out), background 0.15s var(--ease-out);
   box-shadow: var(--shadow-md);
 }
 
@@ -184,7 +184,7 @@
   justify-content: center;
   flex-shrink: 0;
   font-size: 20px;
-  transition: all 0.15s var(--ease-out);
+  transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
 }
 
 .sendBtn {
@@ -213,6 +213,35 @@
   z-index: 15;
 }
 
+.commitFab {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: var(--surface);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0;
+}
+
+.commitFab:active {
+  transform: scale(0.9);
+  background: var(--green);
+  color: #fff;
+  border-color: transparent;
+}
+
 .enterFab {
   width: 56px;
   height: 56px;
@@ -224,7 +253,7 @@
   line-height: 1;
   cursor: pointer;
   box-shadow: var(--shadow-md);
-  transition: all 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -250,7 +279,7 @@
   font-size: 28px;
   cursor: pointer;
   box-shadow: var(--shadow-md);
-  transition: all 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -278,7 +307,7 @@
   letter-spacing: 0.5px;
   cursor: pointer;
   box-shadow: var(--shadow-md);
-  transition: all 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out);
   display: flex;
   align-items: center;
   justify-content: center;

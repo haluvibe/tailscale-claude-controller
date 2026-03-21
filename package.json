@@ -1,6 +1,6 @@
 {
   "name": "voice-claude-controller",
-  "version": "0.8.9",
+  "version": "0.12.2",
   "private": true,
   "scripts": {
     "dev": "AUTH_TOKEN=dev npx tsx server.ts",
@@ -10,8 +10,10 @@
     "start:loop": "while true; do NODE_ENV=production npx tsx server.ts; echo '  Restarting server...'; sleep 1; done"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.63",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "ai": "^6.0.134",
     "next": "^15.0.0",
     "node-pty": "^1.2.0-beta.12",
     "react": "^19.0.0",
