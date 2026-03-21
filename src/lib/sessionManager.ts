@@ -28,8 +28,7 @@ export interface Session {
 
 const MAX_BUFFER = 100_000; // Keep last 100KB of terminal output per session
 const BUSY_TIMEOUT = 3000; // 3s of silence = agent idle
-// MEDIUM: js-hoist-regexp — hoisted out of the per-chunk callback
-const PROMPT_RE = /[❯>]\s*$/;
+const AUTO_PROMPT_DELAY = 5000; // Wait 5s for Claude Code to be ready
 
 
 let nextSessionId = 1;
@@ -267,27 +266,11 @@ class SessionManager extends EventEmitter {
 
     // Auto-send "what does this repo do?" for new agent sessions
     if (!isRestart && session.sessionType === 'agent') {
-      let initBuffer = '';
-      let sent = false;
-      const sendInit = () => {
-        if (sent) return;
-        sent = true;
-        dispose.dispose();
-        setTimeout(() => {
-          term.write('what does this repo do?\n');
-        }, 300);
-      };
-      const dispose = term.onData((chunk: string) => {
-        initBuffer += chunk;
-        // Wait for Claude Code's initial prompt (the ❯ or > character)
-        if (PROMPT_RE.test(initBuffer.slice(-20))) {
-          sendInit();
-        }
-      });
-      // Fallback: if we don't detect the prompt within 10s, send anyway
       setTimeout(() => {
-        sendInit();
-      }, 10000);
+        if (session.pty === term) {
+          term.write('what does this repo do?\r');
+        }
+      }, AUTO_PROMPT_DELAY);
     }
 
     term.onData((data: string) => {
