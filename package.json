@@ -1,6 +1,6 @@
 {
   "name": "voice-claude-controller",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "private": true,
   "scripts": {
     "dev": "AUTH_TOKEN=dev npx tsx server.ts",

@@ -268,20 +268,25 @@ class SessionManager extends EventEmitter {
     // Auto-send "what does this repo do?" for new agent sessions
     if (!isRestart && session.sessionType === 'agent') {
       let initBuffer = '';
-      const initCheck = (chunk: string) => {
+      let sent = false;
+      const sendInit = () => {
+        if (sent) return;
+        sent = true;
+        dispose.dispose();
+        setTimeout(() => {
+          term.write('what does this repo do?\n');
+        }, 300);
+      };
+      const dispose = term.onData((chunk: string) => {
         initBuffer += chunk;
         // Wait for Claude Code's initial prompt (the ❯ or > character)
         if (PROMPT_RE.test(initBuffer.slice(-20))) {
-          term.off('data', initCheck);
-          setTimeout(() => {
-            term.write('what does this repo do?\n');
-          }, 300);
+          sendInit();
         }
-      };
-      term.on('data', initCheck);
+      });
       // Fallback: if we don't detect the prompt within 10s, send anyway
       setTimeout(() => {
-        term.off('data', initCheck);
+        sendInit();
       }, 10000);
     }
 
