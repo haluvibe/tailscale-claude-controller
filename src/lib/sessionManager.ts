@@ -268,7 +268,7 @@ class SessionManager extends EventEmitter {
     if (!isRestart && session.sessionType === 'agent') {
       setTimeout(() => {
         if (session.pty === term) {
-          term.write('what does this repo do?\r');
+          term.write('what does this repo do?\n');
         }
       }, AUTO_PROMPT_DELAY);
     }
