@@ -274,8 +274,8 @@ class SessionManager extends EventEmitter {
         // Small delay after prompt detected, then type + enter separately
         setTimeout(() => {
           term.write('what does this repo do?');
-          setTimeout(() => term.write('\n'), 100);
-        }, 200);
+          setTimeout(() => term.write('\r'), 200);
+        }, 500);
       };
       // Watch for the ❯ prompt character in raw output
       const initDispose = term.onData((chunk: string) => {
