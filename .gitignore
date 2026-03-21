@@ -5,3 +5,4 @@ out/
 .env.local
 .data/
 .env
+tsconfig.tsbuildinfo
